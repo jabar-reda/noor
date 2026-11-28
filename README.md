@@ -51,8 +51,14 @@
 No build needed. From the repo root, serve statically, then open the page:
 
 ```bash
-python3 -m http.server 8000
+npm run serve
 # open http://localhost:8000
+```
+
+or:
+
+```bash
+python -m http.server 8000
 ```
 
 Note: opening `index.html` directly over `file://` may block fetching `data/surahs.json` in some browsers, so a local server is preferred.
@@ -64,10 +70,16 @@ Requirements: only a modern browser (no dependencies, no build).
 There are local, dependency-free tests run with Node's built-in test runner (Node 18+). From the repo root:
 
 ```bash
+npm test
+```
+
+or directly:
+
+```bash
 node --test
 ```
 
-Node discovers `tests/*.test.js` automatically (do not pass `tests/` — Node 24 treats it as a module path and fails with `MODULE_NOT_FOUND`). The app has no root `package.json` and needs no `npm install`; `apk/` is build tooling for CI only. Tests use only Node built-ins (`node:test`, `node:assert`, `node:vm`) and load `js/app.js` / `js/preload.js` inside an isolated sandbox with stubs for `window`/`document`/`localStorage`/`fetch`, so they never touch a real browser, a server or your data. Coverage: date/time helpers, Arabic/number search normalization, khatma state, the v2 progress export/import (validation, merge/replace, undo), the background preloader queue, and data integrity (`surahs.json` totals 6236, `daily.json`, the 4 offline surahs). See `tests/README.md`.
+Node discovers `tests/*.test.js` automatically (do not pass `tests/` — Node 24 treats it as a module path and fails with `MODULE_NOT_FOUND`). The root `package.json` only provides helper scripts (no dependencies to install). `apk/` is build tooling for CI only. Tests use only Node built-ins (`node:test`, `node:assert`, `node:vm`) and load `js/app.js` / `js/preload.js` inside an isolated sandbox with stubs for `window`/`document`/`localStorage`/`fetch`, so they never touch a real browser, a server or your data. Coverage: date/time helpers, Arabic/number search normalization, khatma state, the v2 progress export/import (validation, merge/replace, undo), the background preloader queue, and data integrity (`surahs.json` totals 6236, `daily.json`, the 4 offline surahs). See `tests/README.md`.
 
 ## Android app (APK)
 

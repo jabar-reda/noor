@@ -43,9 +43,9 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: تثبيت أدوات البناء
+      - name: تثبيت أدوات البناء من lock file
         working-directory: apk
-        run: npm install --no-audit --no-fund
+        run: npm ci
 
       - name: تدقيق الاعتماديات (high/critical فقط)
         working-directory: apk
