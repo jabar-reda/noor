@@ -1,6 +1,5 @@
 {
   "name": "noor",
-  "version": "0.0.1",
   "private": true,
   "description": "Noor — Quran khatma tracker (static web app).",
   "scripts": {

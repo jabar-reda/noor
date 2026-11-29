@@ -25,6 +25,13 @@ function readSurahs() {
   return JSON.parse(readProjectFile('data/surahs.json'));
 }
 
+// يقرأ رقم الإصدار من مصدره الوحيد js/version.js حتى لا يتكرر الرقم في الاختبارات.
+function readAppVersion() {
+  const match = /NOOR_VERSION\s*=\s*['"]([^'"]+)['"]/.exec(readProjectFile('js/version.js'));
+  if (!match) throw new Error('تعذر قراءة NOOR_VERSION من js/version.js');
+  return match[1];
+}
+
 // يقرأ window.OFFLINE_SURAHS من js/offline-surahs.js داخل sandbox طفيف.
 function readOfflineSurahs() {
   const sandbox = { window: {} };
@@ -392,6 +399,7 @@ module.exports = {
   ROOT,
   readProjectFile,
   readSurahs,
+  readAppVersion,
   readOfflineSurahs,
   makeLocalStorage,
   makeElement,
