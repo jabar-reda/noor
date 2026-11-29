@@ -1,6 +1,6 @@
 # اختبارات noor
 
-اختبارات محلية بلا أي اعتماديات (`package.json` غير موجودة عن قصد). تعتمد فقط على وحدات Node المدمجة
+اختبارات محلية بلا أي اعتماديات خارجية (`package.json` يوفّر سكربتات مساعدة فقط). تعتمد فقط على وحدات Node المدمجة
 (`node:test`، `node:assert`، `node:fs`، `node:path`، `node:vm`)، ولا تعدّل ملفات المشروع ولا تحتاج خادمًا.
 
 ## التشغيل
@@ -14,7 +14,7 @@ node --test
 يكتشف Node ملفات `tests/*.test.js` تلقائيًا. أو صرّح بالملفات صراحةً (يعمل على كل إصدارات Node):
 
 ```bash
-node --test tests/harness.test.js tests/app-logic.test.js tests/progress-v2.test.js tests/preload.test.js tests/data-integrity.test.js
+node --test tests/harness.test.js tests/app-logic.test.js tests/progress-v2.test.js tests/preload.test.js tests/data-integrity.test.js tests/module-graph.test.js tests/integration.test.js
 ```
 
 أو ملفًا واحدًا، مثلًا:
@@ -29,17 +29,19 @@ node --test tests/progress-v2.test.js
 
 | الملف | ماذا يغطي |
 |---|---|
-| `harness.js` | الحزمة: stub لـ `window/document/localStorage/navigator/fetch/Blob/URL/timers` + تحميل `js/app.js` و`js/preload.js` في sandbox معزول من `node:vm`، وكشف الدوال الداخلية عبر `window.__hooks`. |
+| `harness.js` | الحزمة: stub لـ `window/document/localStorage/navigator/fetch/Blob/URL/timers` + اكتشاف وحدات `src/` تلقائيًا من `main.js` وتحميلها في sandbox معزول من `node:vm`، وكشف الدوال الداخلية عبر `window.__hooks`. |
 | `harness.test.js` | سلامة الحزمة نفسها (تُحمّل الملفات وتُكشف الواجهات). |
 | `app-logic.test.js` | أدوات التاريخ والوقت، تطبيع البحث العربي/الأرقام، تجريد البسملة، وحالة الختمة (`read`/`log`/`last`) وعدد السور المكتملة (`completedSurahCount`). |
 | `progress-v2.test.js` | نقل التقدم v2: `readToAyahs`/`ayahsToRead`، `buildSummary`، `collectProgress`، `parseProgressFile` (v1/v2/رفض الأحدث/التحقق)، `describeImportMeta`، `sanitizeLog`، `mergeRead`/`mergeLog`، `applyImport` (دمج/استبدال)، `undoImport`، واسم ملف التصدير. |
 | `preload.test.js` | طابور التحميل الخلفي: الترتيب (جوار الحالية ثم 18/36/56 ثم البقية)، تخطي المحفوظ، `dequeue`، الإيقاف بـ `userActive`، وإعادة المحاولة عند الفشل. |
 | `data-integrity.test.js` | `data/surahs.json` (114 سورة، المجموع 6236)، `data/daily.json`، و`js/offline-surahs.js` (السور الأربع). |
+| `module-graph.test.js` | سلامة الوحدات: امتداد `.js` في كل استيراد، وجود المسارات والصادرات، غياب دورات الاستيراد، ترتيب التحميل في `index.html` و`main.js`، نسخ مجلدات `index.html` في سير عمل APK، واكتمال نقل الأسماء الـ62 المسجّلة من `app.js` الأصلي. |
+| `integration.test.js` | تكامل الواجهة: نافذة الإقرار، اكتمال الختمة بعد النقل، واستمرار واجهة `window.__hooks`. |
 
 ## كيف تعمل الحزمة
 
-`js/app.js` و`js/preload.js` سكربتات متصفح يُنفَّذان عند التحميل (و`app.js` ينادي `init()` في آخره).
-لذلك تُحمّل في سياق `vm` مع بدائل بسيطة:
+وحدات `src/` تُستورد من `src/main.js` (الذي ينادي `init()` في آخره)، و`js/preload.js` سكربت مستقل
+يضبط `window.SurahPreloader`. لذلك تُحمّل الوحدات في سياق `vm` مع بدائل بسيطة:
 
 - `fetch` الافتراضي وعد لا يُحل أبدًا، فيتوقف `init()` عند أول `await` ولا يلمس الواجهة — تُضبط الحالة
   والفهرس يدويًا عبر `app.hooks.setState` / `app.hooks.setSurahs` (و`createAppSandbox` يضبطهما افتراضيًا).
@@ -55,4 +57,5 @@ node --test tests/progress-v2.test.js
 
 - تواريخ الـ fixtures ثابتة في الماضي (2020) حتى لا تتقادم مع مرور الوقت.
 - الاختبارات لا تلمس `localStorage` الحقيقي ولا الشبكة ولا خادمًا محليًا.
-- عند تغيير سلوك في `js/app.js` أو `js/preload.js` يُتوقع تحديث الاختبارات في نفس التغيير.
+- عند تغيير سلوك في أي وحدة تحت `src/` أو في `js/preload.js` يُتوقع تحديث الاختبارات في نفس التغيير.
+- `archive/app.js` نسخة مؤرشفة محليًا من الملف القديم (المجلد مستبعد من Git)؛ لا تُحمّل في المتصفح. قائمة الأسماء الأصلية مثبّتة داخل `module-graph.test.js` حتى يعمل فحص الاكتمال في أي نسخة.

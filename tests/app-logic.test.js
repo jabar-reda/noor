@@ -1,5 +1,5 @@
 'use strict';
-// اختبارات المنطق النقي في js/app.js: التاريخ، تطبيع البحث، البسملة، وحالة الختمة.
+// اختبارات المنطق النقي في وحدات src/: التاريخ، تطبيع البحث، البسملة، وحالة الختمة.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createAppSandbox } = require('./harness.js');

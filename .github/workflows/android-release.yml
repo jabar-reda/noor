@@ -37,6 +37,10 @@ jobs:
         with:
           node-version: 22
 
+      # تفشل البناء هنا قبل أي تثبيت أو تغليف إذا انكسر رسم الوحدات أو نُسي نسخ مجلد في apk/www.
+      - name: الاختبارات المحلية
+        run: npm test
+
       - name: Set up Java
         uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12 # v4.7.0
         with:
@@ -88,7 +92,7 @@ jobs:
           rm -rf apk/www
           mkdir -p apk/www
           cp index.html 404.html apk/www/
-          cp -r css js data assets apk/www/
+          cp -r css js src data assets apk/www/
           rm -rf apk/www/assets/screenshots
 
       - name: توليد أيقونة التطبيق وشاشة البداية

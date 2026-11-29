@@ -201,10 +201,7 @@
   <a href="#progress">ختمتي</a>
 </nav>
 
-<!-- الترتيب مقصود: الإصدار (مصدر واحد)، ثم مدير التحميل الخلفي، ثم نص السور الاحتياطي، ثم منطق التطبيق -->
-<script src="js/version.js" defer></script>
-<script src="js/preload.js" defer></script>
-<script src="js/offline-surahs.js" defer></script>
-<script src="js/app.js" defer></script>
+<!-- وحدة واحدة فقط: main.js تستورد preload.js و offline-surahs.js أولًا، فتُضبط متغيرات window قبل بقية الوحدات -->
+<script type="module" src="src/main.js"></script>
 </body>
 </html>

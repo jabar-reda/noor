@@ -57,8 +57,8 @@ test('السور المضمّنة offline: أربع سور (1/112/113/114) با�
   });
 });
 
-test('رسالة خطأ التحميل في app.js تذكر السور المضمّنة الأربع', () => {
-  const src = readProjectFile('js/app.js');
+test('رسالة خطأ التحميل في reader.js تذكر السور المضمّنة الأربع', () => {
+  const src = readProjectFile('src/ui/reader.js');
   ['الفاتحة', 'الإخلاص', 'الفلق', 'الناس'].forEach((name) => {
     assert.ok(src.includes(name), `الرسالة تذكر ${name}`);
   });

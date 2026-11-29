@@ -79,7 +79,7 @@ or directly:
 node --test
 ```
 
-Node discovers `tests/*.test.js` automatically (do not pass `tests/` — Node 24 treats it as a module path and fails with `MODULE_NOT_FOUND`). The root `package.json` only provides helper scripts (no dependencies to install). `apk/` is build tooling for CI only. Tests use only Node built-ins (`node:test`, `node:assert`, `node:vm`) and load `js/app.js` / `js/preload.js` inside an isolated sandbox with stubs for `window`/`document`/`localStorage`/`fetch`, so they never touch a real browser, a server or your data. Coverage: date/time helpers, Arabic/number search normalization, khatma state, the v2 progress export/import (validation, merge/replace, undo), the background preloader queue, and data integrity (`surahs.json` totals 6236, `daily.json`, the 4 offline surahs). See `tests/README.md`.
+Node discovers `tests/*.test.js` automatically (do not pass `tests/` — Node 24 treats it as a module path and fails with `MODULE_NOT_FOUND`). The root `package.json` only provides helper scripts (no dependencies to install). `apk/` is build tooling for CI only. Tests use only Node built-ins (`node:test`, `node:assert`, `node:vm`) and load the `src/` modules discovered from `src/main.js` plus `js/preload.js` inside an isolated sandbox with stubs for `window`/`document`/`localStorage`/`fetch`, so they never touch a real browser, a server or your data. Coverage: date/time helpers, Arabic/number search normalization, khatma state, the v2 progress export/import (validation, merge/replace, undo), the background preloader queue, data integrity (`surahs.json` totals 6236, `daily.json`, the 4 offline surahs), module-graph safety (no cycles, `.js` extensions, no missing exports) and UI integration. See `tests/README.md`.
 
 ## Android app (APK)
 
@@ -89,17 +89,21 @@ The Android app is the published site bundled with [Capacitor](https://capacitor
 - `apk/` holds the Capacitor config and build scripts; it is never used to run the site.
 - The signing key is not stored in the repository. Add `ANDROID_KEYSTORE` (base64 of a PKCS12 keystore) and `ANDROID_KEYSTORE_PASSWORD` as GitHub Actions secrets; the alias must be `noor`. Generate the keystore once and keep it safe — losing it means you cannot update the same app package.
 - App storage is separate from the browser. Use the in-app progress transfer ("نقل التقدم") to export a JSON backup from one side and import it on the other (merge or replace).
-- `NOOR_VERSION` in `js/version.js` is the single app version (it is written into progress-export files). Keep it in step with the release tag.
+- `NOOR_VERSION` in `js/version.js` is the single app version (imported by `src/config/constants.js` and written into progress-export files). Keep it in step with the release tag.
 
 ## Project structure
 
 ```
 index.html            Layout: topbar + sidebar (search + index) + reading area (daily verse + reader + khatma card)
-js/version.js         Single version source (NOOR_VERSION): read by app.js (appVersion) and used as the release version
+js/version.js         Single version source (NOOR_VERSION): imported by src/config/constants.js and used as the release version
 404.html              Not-found page in site identity (links home to /noor/)
 css/style.css         Green theme and grid (.app) + night mode (data-theme)
-js/app.js             Logic: state, index, loading, marking, stats, daily verse, theme, progress export/import (v2 file format)
-js/offline-surahs.js  4 embedded surahs for offline use
+src/                  ES modules: config/, state/, utils/, services/, ui/, handlers/ and main.js (entry)
+js/core-utils.js      Date/time helpers, Arabic/digit normalization, metadata detection (ES module)
+js/storage.js         localStorage keys, default state and save/find helpers (ES module)
+archive/              Local-only archive (gitignored); app.js pre-split copy is not loaded and is not used by tests
+js/preload.js         Background surah preloader (sets window.SurahPreloader; imported first by main.js)
+js/offline-surahs.js  4 embedded surahs for offline use (sets window.OFFLINE_SURAHS)
 data/surahs.json      114-surah index (number, name, English, verse count, type) — total 6236
 data/daily.json       Verse of the day: 365 unique verses ({text, ref}) — picked by day of year
 assets/logo/          Logo: active/ (adopted C1 icon + favicon) and alternatives/ (c1, c2, c3 variants) — see assets/logo/USAGE.md
