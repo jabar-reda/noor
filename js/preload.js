@@ -1,7 +1,7 @@
 /* مدير التحميل الخلفي للسور — ملف مخصص لهذه المهمة فقط.
    الفكرة: بعد فتح الصفحة يُنزّل السور غير المحفوظة واحدة واحدة إلى localStorage (بنفس شكل surah_cache_<n>)
    بسرعة قصوى 1MB/s، ويتوقف مؤقتًا أثناء فتح المستخدم لسورة (لتُحمّل بأقصى سرعة) ثم يستأنف أثناء القراءة.
-   يُحمّل هذا الملف قبل js/app.js. التواصل مع التطبيق عبر أحداث window فقط — لا يعتمد على دوال app.js. */
+   يستورده src/main.js قبل بقية الوحدات ليضبط window.SurahPreloader قبل استخدامه. التواصل مع التطبيق عبر أحداث window فقط — لا يعتمد على دوال الوحدات. */
 window.SurahPreloader = (() => {
   const CACHE_PREFIX = 'surah_cache_';
   const TOTAL_SURAHS = 114;
@@ -11,7 +11,7 @@ window.SurahPreloader = (() => {
   let queue = []; // أرقام السور المتبقية.
   let running = false;
   let userActive = false; // true أثناء جلب المستخدم لسورة — الأولوية القصوى له.
-  let timer = null;
+
 
   // هل السورة محفوظة؟ (نفس شكل الكاش في app.js).
   function isCached(n) {
@@ -44,7 +44,7 @@ window.SurahPreloader = (() => {
   }
 
   function wait(ms) {
-    return new Promise((r) => { timer = setTimeout(r, ms); });
+    return new Promise((r) => { setTimeout(r, ms); });
   }
 
   // ينزّل سورة واحدة ويحفظها، ويرجع حجمها بالبايت لحساب الترويسة الزمنية.

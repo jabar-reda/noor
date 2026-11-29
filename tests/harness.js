@@ -1,6 +1,6 @@
 'use strict';
 /* ===== حزمة اختبار محلية (بلا أي اعتماديات) =====
-   تُحمّل js/app.js و js/preload.js داخل sandbox معزول من node:vm مع بدائل (stubs)
+   تُحمّل وحدات src/ و js/preload.js داخل sandbox معزول من node:vm مع بدائل (stubs)
    لـ window/document/localStorage/navigator/fetch/Blob/URL/timers، ثم تكشف الدوال
    الداخلية عبر window.__hooks. لا تعدّل ملفات المشروع ولا تحتاج خادمًا.
    كل ما تحتاجه: وحدات Node المدمجة فقط (fs/path/vm).
@@ -224,7 +224,7 @@ function makeImmediateTimers() {
   };
 }
 
-// كود يُلحق بآخر app.js داخل نفس الـ sandbox (يرى const/let الداخلية) ويكشف الدوال عبر window.
+// كود يُلحق بآخر وحدة داخل نفس الـ sandbox (يرى const/let الداخلية) ويكشف الدوال عبر window.
 const APP_HOOKS = `
 ;window.__hooks = {
   TOTAL_AYAS, LS_KEY, BACKUP_KEY, LEGACY_LS_KEY, LEGACY_BACKUP_KEY, CACHE_PREFIX,
@@ -254,7 +254,67 @@ const APP_HOOKS = `
 };
 `;
 
-// ===== sandbox التطبيق (js/app.js) =====
+// ===== sandbox التطبيق (وحدات src/) =====
+// يبدأ من src/main.js ويتبع جمل الاستيراد تلقائيًا: كل وحدة تُحمّل بعد وحدات اعتمادها،
+// فلا توجد قائمة ثابتة تحتاج تحديثًا عند إضافة ملف جديد.
+// js/preload.js و js/offline-surahs.js يستبدلهما الاختبار بـ stubs على window، لذلك لا تُحمّل هنا.
+// تُجرّد جمل import/export فقط ليصبح الجميع في نطاق sandbox واحد، كما كان app.js قبل التقسيم،
+// فتظل window.__hooks قادرة على رؤية كل الثوابت والدوال وإسناد المتغيرات القابلة للتغيير.
+const ENTRY_MODULE = 'src/main.js';
+const PRELOADED_MODULES = new Set(['js/preload.js', 'js/offline-surahs.js']);
+const NAMED_IMPORT = /import\s*\{[\s\S]*?\}\s*from\s*['"]([^'"]+)['"];?/g;
+const SIDE_EFFECT_IMPORT = /import\s*['"]([^'"]+)['"];?/g;
+
+function normalizeRelative(rel) {
+  return path.posix.normalize(rel.replace(/\\/g, '/'));
+}
+
+function relativeSpecifiers(source) {
+  const specs = [];
+  for (const match of source.matchAll(NAMED_IMPORT)) specs.push(match[1]);
+  for (const match of source.matchAll(SIDE_EFFECT_IMPORT)) specs.push(match[1]);
+  return specs.filter((spec) => spec.startsWith('.'));
+}
+
+function stripModuleSyntax(source, rel) {
+  const text = source
+    .replace(/^\uFEFF/, '')
+    .replace(NAMED_IMPORT, '')
+    .replace(SIDE_EFFECT_IMPORT, '')
+    .replace(/export\s*\{[\s\S]*?\};?/g, '')
+    .replace(/^export\s+(?=(?:async\s+)?(?:function|const|let|var|class)\b)/gm, '');
+  const codeOnly = text.replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  if (/\bimport\b|\bexport\b/.test(codeOnly)) {
+    throw new Error(`صيغة import/export غير مدعومة في حزمة الاختبار: ${rel}`);
+  }
+  return text;
+}
+
+function collectAppModules(entry = ENTRY_MODULE) {
+  const ordered = [];
+  const visiting = new Set();
+  const visit = (rel) => {
+    const current = normalizeRelative(rel);
+    if (ordered.includes(current) || visiting.has(current)) return;
+    visiting.add(current);
+    for (const spec of relativeSpecifiers(readProjectFile(current))) {
+      const target = normalizeRelative(path.posix.join(path.posix.dirname(current), spec));
+      if (PRELOADED_MODULES.has(target)) continue;
+      visit(target);
+    }
+    visiting.delete(current);
+    ordered.push(current);
+  };
+  visit(entry);
+  return ordered;
+}
+
+function readAppAsClassicSource() {
+  return collectAppModules()
+    .map((rel) => stripModuleSyntax(readProjectFile(rel), rel))
+    .join('\n');
+}
+
 function createAppSandbox(options) {
   const opts = options || {};
   const surahs = opts.surahs !== undefined ? opts.surahs : readSurahs();
@@ -287,7 +347,7 @@ function createAppSandbox(options) {
     console,
   };
   vm.createContext(sandbox);
-  vm.runInContext(readProjectFile('js/version.js') + readProjectFile('js/app.js') + APP_HOOKS, sandbox, { filename: 'js/app.js' });
+  vm.runInContext(readAppAsClassicSource() + APP_HOOKS, sandbox, { filename: 'src/main.js' });
 
   const hooks = exposeHooks(window.__hooks);
   hooks.setSurahs(surahs);
@@ -342,4 +402,6 @@ module.exports = {
   makeImmediateTimers,
   createAppSandbox,
   createPreloadSandbox,
+  collectAppModules,
+  readAppAsClassicSource,
 };
