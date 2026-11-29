@@ -5,6 +5,10 @@
   "description": "Noor — Quran khatma tracker (static web app).",
   "scripts": {
     "test": "node --test",
+    "lint": "eslint .",
     "serve": "python -m http.server 8000"
+  },
+  "devDependencies": {
+    "eslint": "^10.16.0"
   }
 }

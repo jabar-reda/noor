@@ -37,9 +37,14 @@ jobs:
         with:
           node-version: 22
 
-      # تفشل البناء هنا قبل أي تثبيت أو تغليف إذا انكسر رسم الوحدات أو نُسي نسخ مجلد في apk/www.
+      # الاختبارات لا تحتاج تثبيتًا، فتفشل مبكرًا قبل أي تغليف إذا انكسر رسم الوحدات أو نُسي نسخ مجلد.
       - name: الاختبارات المحلية
         run: npm test
+
+      - name: تثبيت أدوات lint وتشغيله
+        run: |
+          npm ci
+          npm run lint
 
       - name: Set up Java
         uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12 # v4.7.0
@@ -54,7 +59,6 @@ jobs:
       - name: تدقيق الاعتماديات (high/critical فقط)
         working-directory: apk
         run: npm audit --audit-level=high
-        continue-on-error: true
 
       - name: تحديد رقم الإصدار والتحقق منه
         id: version

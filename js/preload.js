@@ -11,7 +11,7 @@ window.SurahPreloader = (() => {
   let queue = []; // أرقام السور المتبقية.
   let running = false;
   let userActive = false; // true أثناء جلب المستخدم لسورة — الأولوية القصوى له.
-  let timer = null;
+
 
   // هل السورة محفوظة؟ (نفس شكل الكاش في app.js).
   function isCached(n) {
@@ -44,7 +44,7 @@ window.SurahPreloader = (() => {
   }
 
   function wait(ms) {
-    return new Promise((r) => { timer = setTimeout(r, ms); });
+    return new Promise((r) => { setTimeout(r, ms); });
   }
 
   // ينزّل سورة واحدة ويحفظها، ويرجع حجمها بالبايت لحساب الترويسة الزمنية.

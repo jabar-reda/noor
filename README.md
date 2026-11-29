@@ -63,7 +63,7 @@ python -m http.server 8000
 
 Note: opening `index.html` directly over `file://` may block fetching `data/surahs.json` in some browsers, so a local server is preferred.
 
-Requirements: only a modern browser (no dependencies, no build).
+Requirements: only a modern browser (no runtime dependencies, no build). The optional lint check uses a dev-only ESLint install via `npm ci`.
 
 ## Tests
 
