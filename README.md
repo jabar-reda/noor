@@ -95,15 +95,15 @@ The Android app is the published site bundled with [Capacitor](https://capacitor
 
 ```
 index.html            Layout: topbar + sidebar (search + index) + reading area (daily verse + reader + khatma card)
-js/version.js         Single version source (NOOR_VERSION): imported by src/config/constants.js and used as the release version
+js/version.js         (نُقل) أصبح الآن في src/shared/version.js: مصدر النسخة الوحيد (NOOR_VERSION)
 404.html              Not-found page in site identity (links home to /noor/)
 css/style.css         Green theme and grid (.app) + night mode (data-theme)
-src/                  ES modules: config/, state/, utils/, services/, ui/, handlers/ and main.js (entry)
-js/core-utils.js      Date/time helpers, Arabic/digit normalization, metadata detection (ES module)
-js/storage.js         localStorage keys, default state and save/find helpers (ES module)
-archive/              Local-only archive (gitignored); app.js pre-split copy is not loaded and is not used by tests
-js/preload.js         Background surah preloader (sets window.SurahPreloader; imported first by main.js)
-js/offline-surahs.js  4 embedded surahs for offline use (sets window.OFFLINE_SURAHS)
+src/                  ES modules: config/, state/, utils/, services/, ui/, handlers/, shared/ و main.js (entry)
+src/shared/core-utils.js      Date/time helpers, Arabic/digit normalization, metadata detection (ES module)
+src/shared/storage.js         localStorage keys, default state and save/find helpers (ES module)
+docs/archive/          أرشيف محلي لملفات قديمة (إن وُجد)؛ غير مستخدمة في التشغيل الحالي
+src/shared/preload.js         Background surah preloader (sets window.SurahPreloader; imported first by main.js)
+src/shared/offline-surahs.js  4 embedded surahs for offline use (sets window.OFFLINE_SURAHS)
 data/surahs.json      114-surah index (number, name, English, verse count, type) — total 6236
 data/daily.json       Verse of the day: 365 unique verses ({text, ref}) — picked by day of year
 assets/logo/          Logo: active/ (adopted C1 icon + favicon) and alternatives/ (c1, c2, c3 variants) — see assets/logo/USAGE.md

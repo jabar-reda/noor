@@ -3,7 +3,7 @@
 // TOTAL_AYAS: عدد آيات المصحف كاملا (6236) — أساس حساب نسبة الختمة.
 // OFFLINE_SURAHS: السور المضمنة في js/offline-surahs.js للعمل دون إنترنت (تُقرأ من window).
 
-import { NOOR_VERSION } from '../../js/version.js';
+import { NOOR_VERSION } from '../shared/version.js';
 
 export const TOTAL_AYAS = 6236;
 export const OFFLINE_SURAHS = window.OFFLINE_SURAHS || {};

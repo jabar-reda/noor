@@ -15,7 +15,7 @@ import {
   setState,
   setSurahs,
   setCurrentSurah,
-} from '../../js/storage.js';
+} from '../shared/storage.js';
 
 export {
   LS_KEY,

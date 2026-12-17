@@ -1,6 +1,6 @@
 import { $ } from '../utils/dom.js';
 import { state, currentSurah, saveState } from '../state/store.js';
-import { debounce } from '../../js/core-utils.js';
+import { debounce } from '../shared/core-utils.js';
 import { renderList } from '../ui/surah-list.js';
 import { renderStats } from '../ui/stats.js';
 import { openSurah } from '../ui/reader.js';

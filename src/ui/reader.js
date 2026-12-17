@@ -1,6 +1,6 @@
 import { state, currentSurah, setCurrentSurah, findSurah, saveState } from '../state/store.js';
 import { $ } from '../utils/dom.js';
-import { stripBasmalaPrefix } from '../../js/core-utils.js';
+import { stripBasmalaPrefix } from '../shared/core-utils.js';
 import { toggleAyahRead } from '../services/khatma-service.js';
 import { checkKhatmaComplete } from '../handlers/khatma-completion.js';
 import { loadSurahAyahs } from '../services/surah-service.js';

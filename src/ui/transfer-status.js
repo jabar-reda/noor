@@ -1,6 +1,6 @@
 import { state } from '../state/store.js';
 import { $ } from '../utils/dom.js';
-import { daysAgoText } from '../../js/core-utils.js';
+import { daysAgoText } from '../shared/core-utils.js';
 
 // آخر نسخة صدّرها المستخدم من هذا الجهاز (لا يتغير بالاستيراد).
 export function renderTransferStatus() {

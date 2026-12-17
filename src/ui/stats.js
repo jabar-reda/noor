@@ -1,7 +1,7 @@
 import { TOTAL_AYAS } from '../config/constants.js';
 import { state } from '../state/store.js';
 import { $ } from '../utils/dom.js';
-import { todayKey } from '../../js/core-utils.js';
+import { todayKey } from '../shared/core-utils.js';
 import { readTotal } from '../services/khatma-service.js';
 
 // يحدّث لوحة الختمة: النسبة والشريط (مع aria-valuenow) وورد اليوم وآخر قراءة.

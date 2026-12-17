@@ -1,5 +1,5 @@
 import { state, surahs } from '../state/store.js';
-import { todayKey } from '../../js/core-utils.js';
+import { todayKey } from '../shared/core-utils.js';
 
 // إجمالي الآيات المقروءة في الختمة الحالية.
 export function readTotal() {

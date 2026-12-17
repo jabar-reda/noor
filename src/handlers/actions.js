@@ -1,7 +1,7 @@
 import { TOTAL_AYAS } from '../config/constants.js';
 import { state, currentSurah, findSurah, saveState } from '../state/store.js';
 import { $ } from '../utils/dom.js';
-import { todayKey } from '../../js/core-utils.js';
+import { todayKey } from '../shared/core-utils.js';
 import { showModal } from '../ui/modal.js';
 import { getCachedAyahs } from '../services/surah-service.js';
 import { readTotal, readCountOf, markAyahRead } from '../services/khatma-service.js';

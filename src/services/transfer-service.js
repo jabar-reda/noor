@@ -8,7 +8,7 @@ import { setPendingImportMode, getPendingImportMode, getUndoTimer, setUndoTimer 
 import { $ } from '../utils/dom.js';
 import { readToAyahs, ayahsToRead, sanitizeLog, mergeRead, mergeLog } from '../utils/progress.js';
 import { describeImportMeta } from '../utils/format.js';
-import { todayKey, dateKeyOf, localStamp, timezoneInfo, detectSource, detectDevice, isDayString, isFutureDay } from '../../js/core-utils.js';
+import { todayKey, dateKeyOf, localStamp, timezoneInfo, detectSource, detectDevice, isDayString, isFutureDay } from '../shared/core-utils.js';
 import { readTotal, readCountOf } from './khatma-service.js';
 import { renderTransferStatus } from '../ui/transfer-status.js';
 import { renderStats } from '../ui/stats.js';

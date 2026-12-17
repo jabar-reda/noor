@@ -1,6 +1,6 @@
 import { TOTAL_AYAS } from '../config/constants.js';
 import { findSurah } from '../state/store.js';
-import { isDayString, isFutureDay } from '../../js/core-utils.js';
+import { isDayString, isFutureDay } from '../shared/core-utils.js';
 
 // يحوّل خريطة read المحلية {"18:5": "2026-01-10" | true} إلى قائمة آيات مرتبة بالسورة ثم الآية.
 // القيمة true (نسخ قديمة) تصبح date:null مع legacy:true حتى يبقى معناها واضحًا.

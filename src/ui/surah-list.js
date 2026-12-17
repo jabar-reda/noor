@@ -1,6 +1,6 @@
 import { $ } from '../utils/dom.js';
 import { surahs, currentSurah, findSurah } from '../state/store.js';
-import { surahMatches } from '../../js/core-utils.js';
+import { surahMatches } from '../shared/core-utils.js';
 import { readCountOf, completedSurahCount } from '../services/khatma-service.js';
 import { surahStatusText } from '../utils/format.js';
 

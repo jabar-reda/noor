@@ -1,5 +1,5 @@
-import '../js/preload.js';
-import '../js/offline-surahs.js';
+import './shared/preload.js';
+import './shared/offline-surahs.js';
 import { state, setSurahs, saveState } from './state/store.js';
 import { $ } from './utils/dom.js';
 import { bindEvents } from './handlers/events.js';
